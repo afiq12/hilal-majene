@@ -21,7 +21,7 @@ reported empirical offset anchored to the Yallop zone B/C boundary for an assume
   extinction gradient, and the index under alternative assumptions (target area, aerosol-dependent sky).
 - `calibrate.py` now derives the offset by running all evenings at the uniform reference extinction and solves the
   critical extinction directly on each evening's curve (no sample-wide slope).
-- `revision_analysis.py` produces the bootstrap intervals, sensitivity tests and all numbers quoted in the paper
+- `revision_analysis.py` produces the bootstrap intervals, sensitivity tests and most numbers quoted in the paper
   (`results/revision_numbers.txt`).
 - `contrast.py`: switches `SUM_MODE`, `SKY_K_GAMMA`, `SKY_SCAT_FACTOR` for the sensitivity tests; defaults reproduce v1.0.1.
 - Each evening is flagged by the provenance of its atmospheric inputs (`met_source`: `csv` = all date-specific,
