@@ -8,6 +8,10 @@ Keluaran: output/revision_numbers.txt
 """
 import os, sys, io
 import numpy as np, pandas as pd
+
+import sys as _sys
+if hasattr(_sys.stdout, "reconfigure"):      # konsol/pipa Windows (cp1252) tidak mengenal simbol seperti >=
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 from scipy.stats import spearmanr
 from calibrate import load, calibrate, delta_for, k_crit, v_at_k, table, K_REFS, Q0, Q_WINDOW
 from atmosphere import read_met_csv
@@ -194,7 +198,7 @@ P(f"  malam gagal MABIMS dengan tinggi >= 2 dan elongasi >= 5: {((~mab) & (alt >
 m35 = mab & (alt < 5)
 for r in K_REFS:
     P(f"  pita 3-5 deg (N = {m35.sum()}): di atas ambang terkalibrasi k_ref {r}: {(d[f'V_cal_k{r}'].values[m35] >= 0).sum()}")
-with open(os.path.join(HERE, "output", "revision_numbers.txt"), "w") as f:
+with open(os.path.join(HERE, "output", "revision_numbers.txt"), "w", encoding="utf-8") as f:
     f.write(buf.getvalue())
 d.to_csv(os.path.join(HERE, "output", "hilal_majene_2000_2030_calibrated.csv"), index=False)
 d2.to_csv(os.path.join(HERE, "output", "run_schaefer98_calibrated.csv"), index=False)

@@ -7,6 +7,10 @@ Keluaran: output/grid/<nama>.csv (+ _Vk.csv) dan output/grid/ringkasan_grid.csv 
 """
 import os, subprocess, sys, shutil
 import numpy as np, pandas as pd
+
+import sys as _sys
+if hasattr(_sys.stdout, "reconfigure"):      # konsol/pipa Windows (cp1252) tidak mengenal simbol seperti >=
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 from calibrate import load, calibrate, K_REFS
 HERE = os.path.dirname(os.path.abspath(__file__)); G = os.path.join(HERE, 'data', 'grid'); OUTG = os.path.join(HERE, 'output', 'grid'); os.makedirs(OUTG, exist_ok=True)
 pts = pd.read_csv(os.path.join(G, 'titik_grid_sulbar.csv'))

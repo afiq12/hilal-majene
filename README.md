@@ -65,6 +65,8 @@ python cloud_hourly.py
 LANG_FIG=en python make_figures.py && LANG_FIG=en python make_figures_calib.py && LANG_FIG=en python make_map_sulbar.py
 ```
 
+On Windows (Command Prompt), run `set LANG_FIG=en` once and then the three figure scripts without the `LANG_FIG=en` prefix.
+
 Options of `run_majene.py`: `--threshold crumey|schaefer` (default crumey), `--sky-model sultan07|schaefer98` (default sultan07),
 `--sky-scale`, `--field-factor`, `--sb-factor`, `--lat --lon --elev` for another site.
 The ephemeris defaults to DE421 shipped with `skyfield-data`; place `de440s.bsp` in `data/` to use DE440s.

@@ -9,6 +9,10 @@ Keluaran: kolom CLOUD_TWI* ditambahkan ke output/hilal_majene_2000_2030_calibrat
 """
 import os, io
 import numpy as np, pandas as pd
+
+import sys as _sys
+if hasattr(_sys.stdout, "reconfigure"):      # konsol/pipa Windows (cp1252) tidak mengenal simbol seperti >=
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 HERE = os.path.dirname(os.path.abspath(__file__))
 buf = io.StringIO()
 def P(*a):
@@ -62,4 +66,4 @@ idx = np.where(m & ~wet)[0]; bs = [100 * o[rng.choice(idx, len(idx))].mean() for
 idw = np.where(m & wet)[0]; bw = [100 * o[rng.choice(idw, len(idw))].mean() for _ in range(2000)]
 P(f"bootstrap langit terbuka (70 %): kemarau {100*o[idx].mean():.1f} [{np.percentile(bs,2.5):.1f}, {np.percentile(bs,97.5):.1f}]; hujan {100*o[idw].mean():.1f} [{np.percentile(bw,2.5):.1f}, {np.percentile(bw,97.5):.1f}]")
 d.to_csv(os.path.join(HERE, "output", "hilal_majene_2000_2030_calibrated.csv"), index=False)
-open(os.path.join(HERE, "output", "cloud_hourly_numbers.txt"), "w").write(buf.getvalue())
+open(os.path.join(HERE, "output", "cloud_hourly_numbers.txt"), "w", encoding="utf-8").write(buf.getvalue())

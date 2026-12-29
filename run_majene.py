@@ -20,6 +20,10 @@ from dataclasses import asdict
 import numpy as np
 import pandas as pd
 
+import sys as _sys
+if hasattr(_sys.stdout, "reconfigure"):      # konsol/pipa Windows (cp1252) tidak mengenal simbol seperti >=
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 from ephemeris import (MAJENE, WITA, Site, best_time_yallop, first_evening_after_conjunction,
                        geometry_at, load_ephemeris, new_moons, scan_evening, sunset_after)
 from atmosphere import (MET_DEFAULTS, airmass_rozenberg, extinction_from_met, met_for_date, monthly_climatology, read_met_csv)
@@ -40,10 +44,10 @@ def evaluate_evening(t_conj, t_sunset, t_moonset, lag, ts, eph, site: Site, met,
     g_set = geometry_at(t_sunset, ts, eph, site, t_conj=t_conj, lag_min=lag)
     date_local = pd.Timestamp(g_set.t_wita[:10])
     m = met_for_date(met, date_local, MET_DEFAULTS, clim)
-    ext = extinction_from_met(m["RH2M"], m["T2M"], site.elev_m, site.lat_deg, date_local.dayofyear,
+    ext = extinction_from_met(m["RH2M"], m["T2M"], site.elev_m, site.lat_deg, date_local.day_of_year,
                               aod_550=m.get("AOD_55", np.nan))
     k = ext.k_total
-    year = date_local.year + date_local.dayofyear / 365.25
+    year = date_local.year + date_local.day_of_year / 365.25
 
     row = dict(evening=evening_idx, conj_utc=t_conj.utc_datetime().strftime("%Y-%m-%d %H:%M"),
                conj_wita=t_conj.utc_datetime().astimezone(WITA).strftime("%Y-%m-%d %H:%M"),
@@ -231,7 +235,7 @@ def main():
     lines += ["Catatan: hasil dengan phys_in_range = False (h_sun di atas batas model langit saat V maksimum) berada di luar rentang validitas rumus senja Schaefer [V3].",
               f"  Proporsi malam dengan V maksimum di luar rentang: {(~d1.phys_in_range.astype(bool)).mean():.0%}"]
     summ = "\n".join(lines)
-    with open(os.path.join(OUT, f"ringkasan_{args.tag or f'{args.start}_{args.end}'}.txt"), "w") as f:
+    with open(os.path.join(OUT, f"ringkasan_{args.tag or f'{args.start}_{args.end}'}.txt"), "w", encoding="utf-8") as f:
         f.write(summ)
     print(summ)
 

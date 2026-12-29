@@ -19,6 +19,10 @@ import sys
 import numpy as np
 import pandas as pd
 
+import sys as _sys
+if hasattr(_sys.stdout, "reconfigure"):      # konsol/pipa Windows (cp1252) tidak mengenal simbol seperti >=
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 Q0 = -0.014          # batas zona B/C Yallop (1997, Tabel 5): batas bawah "terlihat dalam kondisi sempurna"
 Q_WINDOW = 0.25
 K_REFS = (0.25, 0.35, 0.54)
