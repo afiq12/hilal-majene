@@ -1,13 +1,13 @@
 """
-contrast.py — Kerangka model kontras hilal terhadap langit senja (pita V).
+contrast.py - Kerangka model kontras hilal terhadap langit senja (pita V).
 
 Rantai perhitungan (semua luminansi dalam cd m⁻², iluminansi dalam lux):
-  1. Kecerahan langit senja di posisi Bulan  B_sky(h_sun, z_moon, ρ, k, X)      — Schaefer 1993/1998 (VISLIMIT 2280–2290)
-  2. Luminansi permukaan sabit               L_cres = E_moon / Ω_cres            — magnitudo Bulan fungsi sudut fase (Krisciunas & Schaefer 1991)
-  3. Pelemahan oleh ekstingsi                 × 10^(−0.4 k X)                     — k dari atmosphere.py (RH, T, AOD reanalisis)
-  4. Kontras                                  C = L_cres,obs / B_sky              — definisi Hoffman (2003)
+  1. Kecerahan langit senja di posisi Bulan  B_sky(h_sun, z_moon, ρ, k, X)      - Schaefer 1993/1998 (VISLIMIT 2280–2290)
+  2. Luminansi permukaan sabit               L_cres = E_moon / Ω_cres            - magnitudo Bulan fungsi sudut fase (Krisciunas & Schaefer 1991)
+  3. Pelemahan oleh ekstingsi                 × 10^(−0.4 k X)                     - k dari atmosphere.py (RH, T, AOD reanalisis)
+  4. Kontras                                  C = L_cres,obs / B_sky              - definisi Hoffman (2003)
   5. Ambang mata                              (a) Hecht/Blackwell via Schaefer: iluminansi ambang titik TH(B_sky)
-                                              (b) Crumey (2014): R(B) rezim Ricco (konstanta diisi dari makalah) — HOOK
+                                              (b) Crumey (2014): R(B) rezim Ricco (konstanta diisi dari makalah) - HOOK
      Sabit setebal W' ≪ resolusi mata diperlakukan sebagai sumber-garis: iluminansi per elemen resolusi
      E_elem = L_cres,obs × W' × θ_res, dibandingkan dengan F × TH.  (pendekatan Schaefer 1988)
   6. Indeks visibilitas fisis  V_phys = log10( E_elem / (F × TH) )  → ≥ 0 "terlihat secara fisis"
@@ -19,7 +19,7 @@ CATATAN VERIFIKASI (hal yang harus dicek terhadap makalah asli sebelum dipakai d
   [V2] Konstanta Crumey (2014) eq. 23–25, 28 di bawah disalin dari ringkasan daring; VERIFIKASI dari PDF makalah,
        termasuk satuan R (cd m⁻² × satuan luas sudut) sebelum mengaktifkan `threshold='crumey'`.
   [V3] Rumus senja Schaefer berlaku kira-kira untuk h_sun antara −4° dan −18°; untuk h_sun > −4° (langit masih
-       sangat terang) model ini meremehkan kecerahan — tandai hasil sebagai 'di luar rentang'.
+       sangat terang) model ini meremehkan kecerahan - tandai hasil sebagai 'di luar rentang'.
   [V4] Efek Danjon (pemendekan sabit) belum dimodelkan; pengaruhnya pada panjang sabit, bukan kontras per elemen.
 """
 from __future__ import annotations
@@ -42,6 +42,12 @@ SKY_SCALE = 1.0   # faktor skala kecerahan langit senja (uji sensitivitas; Patat
 
 # ---------------------------------------------------------------- 1. Kecerahan langit senja
 SKY_MODEL = "sultan07"   # "schaefer98" (VISLIMIT) atau "sultan07" (log-linear dari luminansi senja terukur Sultan 2007, geometri hilal)
+# --- Sakelar uji sensitivitas (revisi v1.1.0; nilai bawaan = model dasar naskah)
+SKY_K_GAMMA = 0.0        # langit senja dikalikan (k/SKY_K_NORM)^gamma: pencerahan ufuk oleh hamburan aerosol (0 = tidak ada)
+SKY_K_NORM = 0.54        # ekstingsi normalisasi untuk SKY_K_GAMMA (rata-rata Majene), sehingga tingkat rata-rata langit tidak berubah
+SKY_SCAT_FACTOR = False  # True: jangkar Sultan dikalikan (1 - 10^(-0.4 k X)), faktor kedalaman optik Schaefer (1998)
+SUM_MODE = "ricco"       # luas target sabit: "ricco" = W' x min(l, d_R) (dasar); "disc" = cakram berdiameter W' (Sultan 2007);
+                         # bilangan (menit busur) = W' x min(l, bilangan)
 
 
 def _sky_schaefer98_nl(h_sun_deg, z_moon_deg, rho_deg, k, X_moon):
@@ -62,6 +68,8 @@ def _sky_sultan07_nl(h_sun_deg, z_moon_deg, rho_deg, k, X_moon):
     rho_S = 2.0 - h_sun_deg
     base = 10 ** (8.074 + 0.479 * h_sun_deg)
     ang = (rho_S / rho) * 10 ** (0.4 * (z_moon_deg - 88.0) / (360.0 * k))
+    if SKY_SCAT_FACTOR:
+        ang *= (1.0 - 10 ** (-0.4 * k * X_moon))
     return base * ang
 
 
@@ -73,6 +81,8 @@ def sky_brightness_twilight_cdm2(h_sun_deg: float, z_moon_deg: float, rho_deg: f
         bt = _sky_schaefer98_nl(h_sun_deg, z_moon_deg, rho_deg, k, X_moon)
     else:
         bt = _sky_sultan07_nl(h_sun_deg, z_moon_deg, rho_deg, k, X_moon)
+    if SKY_K_GAMMA:
+        bt *= (k / SKY_K_NORM) ** SKY_K_GAMMA
     sz = np.sin(np.radians(z_moon_deg))
     bn = BO_V * (1 + 0.3 * np.cos(2 * np.pi * (year - 1992) / 11.0))
     bn *= (0.4 + 0.6 / np.sqrt(1.0 - 0.96 * sz ** 2))
@@ -105,7 +115,7 @@ def crescent_luminance_cdm2(phase_angle_deg: float, illum_frac: float, sd_arcmin
 
 # ---------------------------------------------------------------- 5. Ambang mata
 def threshold_point_lux_schaefer(B_sky_cdm2: float) -> float:
-    """Iluminansi ambang sumber titik (lux) — Hecht (1947) dengan konstanta Schaefer (VISLIMIT 280–310).
+    """Iluminansi ambang sumber titik (lux) - Hecht (1947) dengan konstanta Schaefer (VISLIMIT 280–310).
     Dua rezim: gelap (B < 1500 nL) dan terang."""
     bl = B_sky_cdm2 / NL_TO_CDM2  # nL
     if bl < 1500.0:
@@ -116,7 +126,7 @@ def threshold_point_lux_schaefer(B_sky_cdm2: float) -> float:
     return float(th_fc * FC_TO_LUX)
 
 
-# Model ambang kontras Crumey (2014, MNRAS 442, 2600–2619) — DIVERIFIKASI dari PDF makalah (4 Nov 2026).
+# Model ambang kontras Crumey (2014, MNRAS 442, 2600–2619) - DIVERIFIKASI dari PDF makalah (4 Nov 2026).
 # Satuan: B (luminansi latar) dalam cd m⁻²; A (luas sudut target) dalam steradian; R = C·A dalam sr;
 # iluminansi ambang sumber titik ΔI = B·R(B) dalam lux (eq. 32–34, 53). Konstanta Blackwell 1946 (eq. 26–28, 37–40).
 CRUMEY = dict(
@@ -130,7 +140,7 @@ CRUMEY = dict(
 
 
 def crumey_R(B: float) -> float:
-    """Konstanta Ricco R(B) [sr], eq. 25 dengan konstanta (28) — berlaku di seluruh rentang luminansi."""
+    """Konstanta Ricco R(B) [sr], eq. 25 dengan konstanta (28) - berlaku di seluruh rentang luminansi."""
     c = CRUMEY; b = max(B, 1e-7); q = b ** -0.25
     inner = max(c["a1"] * b ** -0.5 + c["a2"] * q + c["a3"], 0.0)
     return float((np.sqrt(inner) + c["a4"] * q + c["a5"]) ** 2)
@@ -168,7 +178,7 @@ def threshold_point_lux_crumey(B_sky_cdm2: float) -> float:
 
 
 def eye_resolution_arcmin(B_sky_cdm2: float) -> float:
-    """Ukuran elemen resolusi mata (menit busur) sebagai fungsi luminansi adaptasi — pendekatan sederhana untuk
+    """Ukuran elemen resolusi mata (menit busur) sebagai fungsi luminansi adaptasi - pendekatan sederhana untuk
     jalur Hecht/Schaefer: 1' pada fotopik (>3 cd m⁻²), membesar ke ~3' pada mesopik rendah."""
     logb = np.log10(max(B_sky_cdm2, 1e-6))
     return float(np.interp(logb, [-3.0, -1.0, 0.5], [3.0, 1.6, 1.0]))
@@ -189,8 +199,8 @@ class ContrastResult:
     TH_schaefer_lux: float
     TH_crumey_lux: float
     field_factor: float
-    V_phys_schaefer: float     # log10(E_elem / (F TH)) — jalur Hecht/Schaefer (sumber titik per elemen resolusi)
-    V_phys_crumey: float       # log10(C / (F C_th)) — jalur Crumey 2014 (luas sabit vs luas Ricco), jalur UTAMA
+    V_phys_schaefer: float     # log10(E_elem / (F TH)) - jalur Hecht/Schaefer (sumber titik per elemen resolusi)
+    V_phys_crumey: float       # log10(C / (F C_th)) - jalur Crumey 2014 (luas sabit vs luas Ricco), jalur UTAMA
     ricco_diam_arcmin: float   # diameter luas Ricco pada B_sky
     crescent_len_eff_arcmin: float  # panjang sabit yang dijumlahkan = min(panjang sabit, diameter Ricco)
     C_th_crumey: float         # ambang kontras Crumey untuk luas sabit efektif
@@ -219,11 +229,18 @@ def evaluate_contrast(h_sun_deg: float, moon_alt_deg: float, rho_deg: float, pha
     V_s = np.log10(E_elem / (field_factor * th_s)) if E_elem > 0 else -np.inf
     # --- Jalur Crumey (utama): sabit = sumber garis selebar W' dan sepanjang ℓ. Sistem visual menjumlahkan
     # cahaya di dalam luas Ricco; panjang yang efektif dijumlahkan = min(ℓ_sabit, diameter Ricco).
-    # ℓ_sabit = π·SD' (busur 180°, batas atas geometris; efek Danjon memendekkannya — lihat [V4]).
+    # ℓ_sabit = π·SD' (busur 180°, batas atas geometris; efek Danjon memendekkannya - lihat [V4]).
     d_R = crumey_ricco_diameter_arcmin(B)
     len_cres = np.pi * sd_arcmin
-    len_eff = min(len_cres, d_R)
-    A_cres = (width_arcmin * ARCMIN) * (len_eff * ARCMIN)          # sr
+    if SUM_MODE == "ricco":
+        len_eff = min(len_cres, d_R)
+        A_cres = (width_arcmin * ARCMIN) * (len_eff * ARCMIN)          # sr
+    elif SUM_MODE == "disc":
+        len_eff = width_arcmin
+        A_cres = np.pi * (0.5 * width_arcmin * ARCMIN) ** 2
+    else:
+        len_eff = min(len_cres, float(SUM_MODE))
+        A_cres = (width_arcmin * ARCMIN) * (len_eff * ARCMIN)
     C_th = crumey_threshold_contrast(B, A_cres)
     V_c = np.log10(C / (field_factor * C_th)) if (C > 0 and np.isfinite(C_th)) else -np.inf
     return ContrastResult(k_total, X_moon, B, L0, Lobs, float(C), width_arcmin, theta, float(E_elem),

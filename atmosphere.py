@@ -1,15 +1,15 @@
 """
-atmosphere.py — Koefisien ekstingsi atmosfer (pita V, 550 nm) dari data meteorologi harian.
+atmosphere.py - Koefisien ekstingsi atmosfer (pita V, 550 nm) dari data meteorologi harian.
 
 Masukan: CSV harian dengan kolom minimal
     date        (YYYY-MM-DD, tanggal lokal)
-    RH2M        kelembapan relatif 2 m (%)                 — NASA POWER: RH2M ; ERA5: dari T2m & Td2m
-    T2M         suhu 2 m (°C)                               — NASA POWER: T2M  ; ERA5: t2m − 273.15
+    RH2M        kelembapan relatif 2 m (%)                 - NASA POWER: RH2M ; ERA5: dari T2m & Td2m
+    T2M         suhu 2 m (°C)                               - NASA POWER: T2M  ; ERA5: t2m − 273.15
 opsional
-    AOD_55      kedalaman optik aerosol 550 nm (tak berdimensi) — NASA POWER: AOD_55 (MERRA-2) ; CAMS EAC4: aod550
-    CLOUD_AMT   tutupan awan (%)                            — NASA POWER: CLOUD_AMT ; ERA5: tcc × 100
-    PS          tekanan permukaan (kPa, NASA POWER) atau hPa — dideteksi otomatis
-    TQV / PW    uap air kolom total (kg m⁻² ≡ mm)          — NASA POWER: TQV ; ERA5: tcwv
+    AOD_55      kedalaman optik aerosol 550 nm (tak berdimensi) - NASA POWER: AOD_55 (MERRA-2) ; CAMS EAC4: aod550
+    CLOUD_AMT   tutupan awan (%)                            - NASA POWER: CLOUD_AMT ; ERA5: tcc × 100
+    PS          tekanan permukaan (kPa, NASA POWER) atau hPa - dideteksi otomatis
+    TQV / PW    uap air kolom total (kg m⁻² ≡ mm)          - NASA POWER: TQV ; ERA5: tcwv
 
 Model ekstingsi (mag per airmass), mengikuti Schaefer (1993, Vistas Astron. 36, 311) sebagaimana
 diimplementasikan dalam VISLIMIT.BAS (Schaefer 1998, Sky & Telescope), dengan dua pengembangan:

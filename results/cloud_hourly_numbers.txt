@@ -1,0 +1,43 @@
+rentang data per jam: 2001-01-01 .. 2026-09-29 ; hari lengkap: 9403
+siklus harian rerata (kemarau): 0:74 1:78 2:77 3:73 4:72 5:70 6:67 7:63 8:59 9:57 10:53 11:51 12:50 13:49 14:50 15:55 16:59 17:65 18:67 19:68 20:69 21:71 22:75 23:74
+siklus harian rerata (hujan):   0:95 1:96 2:96 3:95 4:94 5:93 6:91 7:87 8:85 9:84 10:81 11:78 12:77 13:77 14:76 15:77 16:81 17:86 18:91 19:93 20:93 21:94 22:96 23:95
+sunset WITA min/maks: 17:54:37 18:25:36
+malam lolos MABIMS dengan data harian dan per jam: 181 (hujan 90, kemarau 91)
+cek: rerata 24 jam vs CLOUD_AMT harian POWER, korelasi 1.000, beda rerata +0.0
+awan senja vs harian (malam lolos MABIMS): korelasi 0.88; median senja hujan 95, kemarau 67; median harian hujan 94, kemarau 65
+rms (senja - harian) = 13.8 poin; senja lebih rendah dari harian pada 41 % malam
+ambang 50: terbuka harian 17.7 %, senja 18.8 %; klasifikasi berbeda pada 8.8 % malam (harian tertutup tetapi senja terbuka 9; harian terbuka tetapi senja tertutup 7)
+ambang 70: terbuka harian 29.8 %, senja 29.8 %; klasifikasi berbeda pada 8.8 % malam (harian tertutup tetapi senja terbuka 8; harian terbuka tetapi senja tertutup 8)
+ambang 90: terbuka harian 58.6 %, senja 51.4 %; klasifikasi berbeda pada 17.1 % malam (harian tertutup tetapi senja terbuka 9; harian terbuka tetapi senja tertutup 22)
+--- jam 17-18
+  <= 30 %: terbuka hujan 0.0, kemarau 23.1; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/3.3 (0/3); k0.35: 0.0/5.5 (0/5); k0.54: 0.0/9.9 (0/9);
+  <= 50 %: terbuka hujan 2.2, kemarau 35.2; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/3.3 (0/3); k0.35: 0.0/8.8 (0/8); k0.54: 0.0/16.5 (0/15);
+  <= 60 %: terbuka hujan 4.4, kemarau 44.0; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/4.4 (0/4); k0.35: 0.0/11.0 (0/10); k0.54: 2.2/20.9 (2/19);
+  <= 70 %: terbuka hujan 7.8, kemarau 51.6; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/4.4 (0/4); k0.35: 0.0/11.0 (0/10); k0.54: 3.3/22.0 (3/20);
+  <= 80 %: terbuka hujan 12.2, kemarau 54.9; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/4.4 (0/4); k0.35: 0.0/12.1 (0/11); k0.54: 5.6/23.1 (5/21);
+  <= 90 %: terbuka hujan 32.2, kemarau 70.3; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/6.6 (0/6); k0.35: 2.2/14.3 (2/13); k0.54: 11.1/28.6 (10/26);
+--- jam 18
+  <= 30 %: terbuka hujan 0.0, kemarau 25.3; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/3.3 (0/3); k0.35: 0.0/5.5 (0/5); k0.54: 0.0/12.1 (0/11);
+  <= 50 %: terbuka hujan 2.2, kemarau 36.3; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/3.3 (0/3); k0.35: 0.0/8.8 (0/8); k0.54: 0.0/17.6 (0/16);
+  <= 60 %: terbuka hujan 3.3, kemarau 41.8; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/3.3 (0/3); k0.35: 0.0/9.9 (0/9); k0.54: 1.1/20.9 (1/19);
+  <= 70 %: terbuka hujan 6.7, kemarau 51.6; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/4.4 (0/4); k0.35: 0.0/11.0 (0/10); k0.54: 3.3/22.0 (3/20);
+  <= 80 %: terbuka hujan 8.9, kemarau 56.0; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/4.4 (0/4); k0.35: 0.0/12.1 (0/11); k0.54: 3.3/23.1 (3/21);
+  <= 90 %: terbuka hujan 15.6, kemarau 62.6; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/5.5 (0/5); k0.35: 0.0/13.2 (0/12); k0.54: 5.6/25.3 (5/23);
+--- jam 17-19
+  <= 30 %: terbuka hujan 0.0, kemarau 24.2; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/3.3 (0/3); k0.35: 0.0/5.5 (0/5); k0.54: 0.0/11.0 (0/10);
+  <= 50 %: terbuka hujan 2.2, kemarau 36.3; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/3.3 (0/3); k0.35: 0.0/8.8 (0/8); k0.54: 0.0/17.6 (0/16);
+  <= 60 %: terbuka hujan 2.2, kemarau 40.7; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/3.3 (0/3); k0.35: 0.0/9.9 (0/9); k0.54: 0.0/19.8 (0/18);
+  <= 70 %: terbuka hujan 4.4, kemarau 49.5; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/3.3 (0/3); k0.35: 0.0/9.9 (0/9); k0.54: 2.2/20.9 (2/19);
+  <= 80 %: terbuka hujan 10.0, kemarau 53.8; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/4.4 (0/4); k0.35: 0.0/11.0 (0/10); k0.54: 4.4/22.0 (4/20);
+  <= 90 %: terbuka hujan 22.2, kemarau 67.0; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/6.6 (0/6); k0.35: 0.0/14.3 (0/13); k0.54: 7.8/27.5 (7/25);
+--- harian
+  <= 30 %: terbuka hujan 0.0, kemarau 17.6; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/2.2 (0/2); k0.35: 0.0/4.4 (0/4); k0.54: 0.0/7.7 (0/7);
+  <= 50 %: terbuka hujan 3.3, kemarau 31.9; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/2.2 (0/2); k0.35: 0.0/6.6 (0/6); k0.54: 1.1/12.1 (1/11);
+  <= 60 %: terbuka hujan 5.6, kemarau 44.0; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/4.4 (0/4); k0.35: 0.0/8.8 (0/8); k0.54: 2.2/16.5 (2/15);
+  <= 70 %: terbuka hujan 6.7, kemarau 52.7; di atas ambang & terbuka (hujan/kemarau): k0.25: 0.0/5.5 (0/5); k0.35: 0.0/11.0 (0/10); k0.54: 2.2/20.9 (2/19);
+  <= 80 %: terbuka hujan 18.9, kemarau 65.9; di atas ambang & terbuka (hujan/kemarau): k0.25: 1.1/6.6 (1/6); k0.35: 2.2/13.2 (2/12); k0.54: 7.8/28.6 (7/26);
+  <= 90 %: terbuka hujan 34.4, kemarau 82.4; di atas ambang & terbuka (hujan/kemarau): k0.25: 2.2/8.8 (2/8); k0.35: 5.6/17.6 (5/16); k0.54: 13.3/35.2 (12/32);
+bootstrap kemarau k_ref 0.25: 4.4 [1.1, 8.8]
+bootstrap kemarau k_ref 0.35: 11.0 [5.5, 17.6]
+bootstrap kemarau k_ref 0.54: 22.0 [14.3, 30.8]
+bootstrap langit terbuka (70 %): kemarau 51.6 [40.7, 62.6]; hujan 7.8 [3.3, 14.4]

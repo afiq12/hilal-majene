@@ -1,4 +1,4 @@
-"""make_figures.py — Gambar 2–5 dari output/hilal_majene_2000_2030.csv dan data/power_majene_daily.csv."""
+"""make_figures.py - Gambar 2–5 dari output/hilal_majene_2000_2030.csv dan data/power_majene_daily.csv."""
 import os, sys
 import pandas as pd, numpy as np, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt
@@ -42,21 +42,24 @@ a.boxplot([d[d.month==i].k_total.values for i in range(1,13)],widths=.55,patch_a
           medianprops=dict(color='#0b0b0b',lw=1.5),boxprops=dict(facecolor=BLUE,alpha=.25,edgecolor=BLUE),whiskerprops=dict(color=BLUE),capprops=dict(color=BLUE))
 a.set_xticks(range(1,13)); a.set_xticklabels(bulan); a.set_ylabel(T('k_V (mag per airmass)','$k_V$ (mag per air mass)'))
 a.axhline(0.30,color=ORANGE,lw=1.5,ls='--'); a.text(12.4,0.305,T('k = 0,30 (OASA Surabaya, Hasby dkk. 2023)','k = 0.30 (Surabaya, Hasby et al. 2023)'),ha='right',va='bottom',fontsize=8,color=ORANGE)
-a.set_title(T(f'Koefisien ekstingsi V Majene pada {len(d)} malam ke-29 (aerosol dari AOD, uap air dari RH & T)',f'Visual extinction coefficient at Majene on {len(d)} evenings of the 29th lunar day (aerosol from AOD, water vapour from RH and T)'),loc='left',fontsize=10,color='#0b0b0b')
+a.set_title(T(f'Koefisien ekstingsi V Majene pada {len(d)} malam pertama setelah ijtimak (aerosol dari AOD, uap air dari RH & T)',f'Visual extinction coefficient at Majene on {len(d)} first evenings after conjunction (aerosol from AOD, water vapour from RH and T)'),loc='left',fontsize=10,color='#0b0b0b')
 _finalize(fig)
 fig.savefig(os.path.join(FIG,'fig3_kV_bulanan.png'),dpi=300); fig.savefig(os.path.join(FIG,'fig3_kV_bulanan.pdf'))
 
 ok=d[np.isfinite(d.V_phys)&(d.lag_min>0)].copy()
+ne=d[~np.isfinite(d.V_phys)&(d.lag_min>0)]   # Bulan terbenam setelah Matahari tetapi sebelum h_sun = -2: tak dapat dievaluasi
 fig,a=plt.subplots(figsize=(7.5,5),constrained_layout=True)
-sc=a.scatter(ok.set_width_arcmin,ok.set_arcv_geo,c=ok.V_phys,cmap='Blues',vmin=-5,vmax=2,s=22,edgecolor='#fcfcfb',lw=.5)
+a.scatter(ne.set_width_arcmin,ne.set_arcv_geo,marker='x',s=22,color='#898781',lw=1,label=T(f'tak dapat dievaluasi (N = {len(ne)})',f'not evaluable (N = {len(ne)})'),zorder=2)
+sc=a.scatter(ok.set_width_arcmin,ok.set_arcv_geo,c=ok.V_phys,cmap='Blues',vmin=-5,vmax=2,s=24,edgecolor='#52514e',lw=.3,label=T(f'dapat dievaluasi (N = {len(ok)})',f'evaluable (N = {len(ok)})'),zorder=3)
 W=np.linspace(0,0.8,200); yq=11.8371-6.3226*W+0.7319*W**2-0.1018*W**3
 a.plot(W,yq,color=ORANGE,lw=2); a.text(0.62,8.9,'Yallop q = 0',color=ORANGE,fontsize=9)
 a.plot(W,yq-1.6,color=ORANGE,lw=1,ls=':'); a.text(0.62,7.1,T('q = −0,16','q = −0.16'),color=ORANGE,fontsize=8)
-a.axhline(3.83,color=AQUA,lw=1.5,ls='--'); a.text(0.79,4.0,T('MABIMS h = 3° (ARCV ≈ 3,8°)','MABIMS h = 3° (ARCV ≈ 3.8°)'),color=AQUA,fontsize=9,ha='right',va='bottom')
-a.axvline(15.5*(1-np.cos(np.radians(6.4))),color=AQUA,lw=1.5,ls='--'); a.text(0.10,15.3,T('MABIMS\nelong 6,4°','MABIMS\nelong. 6.4°'),color=AQUA,fontsize=8)
-cb=fig.colorbar(sc,ax=a,pad=.02); cb.set_label(T('V_phys (belum dikalibrasi; log10 E/TH)','$V_{\\rm phys}$ (untuned)')); cb.outline.set_visible(False)
+a.axhline(3.83,color=AQUA,lw=1.5,ls='--'); a.text(0.79,4.0,T('MABIMS h = 3° (pendekatan: ARCV ≈ 3,8°)','MABIMS h = 3° (approx.: ARCV ≈ 3.8°)'),color=AQUA,fontsize=9,ha='right',va='bottom')
+a.axvline(15.5*(1-np.cos(np.radians(6.4))),color=AQUA,lw=1.5,ls='--'); a.text(0.10,14.6,T("MABIMS elong. 6,4°\n(pendekatan: W' ≈ 0,097')","MABIMS elong. 6.4°\n(approx.: W' ≈ 0.097')"),color=AQUA,fontsize=8)
+cb=fig.colorbar(sc,ax=a,pad=.02); cb.set_label(T('V_phys (belum dikalibrasi)','$V_{\\rm phys}$ (untuned)')); cb.outline.set_visible(False)
+a.legend(frameon=False,fontsize=8,loc='lower right')
 a.set_xlabel(T("Lebar sabit toposentrik W' saat sunset (menit busur)","Topocentric crescent width W' at sunset (arcmin)")); a.set_ylabel(T('ARCV geosentrik saat sunset (°)','Geocentric ARCV at sunset (°)')); a.set_xlim(0,0.85); a.set_ylim(-2,17)
-a.set_title(T('Malam ke-29 di Majene: indeks fisis vs kriteria geometris\n(malam dengan Bulan terbenam sebelum Matahari mencapai −2° tidak digambar)','Evenings of the 29th lunar day at Majene: physical index against the geometric criteria\n(evenings on which the Moon set before the Sun reached −2° are omitted)'),loc='left',fontsize=10,color='#0b0b0b')
+a.set_title(T('Malam pertama setelah ijtimak di Majene: indeks fisis vs kriteria geometris','First evenings after conjunction at Majene: physical index against the geometric criteria'),loc='left',fontsize=10,color='#0b0b0b')
 _finalize(fig)
 fig.savefig(os.path.join(FIG,'fig4_arcv_w_vphys.png'),dpi=300); fig.savefig(os.path.join(FIG,'fig4_arcv_w_vphys.pdf'))
 
@@ -65,8 +68,10 @@ fig,ax=plt.subplots(1,2,figsize=(10,3.8),constrained_layout=True)
 ax[0].scatter(inr.yallop_q,inr.V_phys,s=16,color=BLUE,alpha=.7,edgecolor='none'); xq=np.linspace(-0.9,0.7,2); ax[0].plot(xq,a_*xq+b_,color=ORANGE,lw=2)
 ax[0].axvline(0,color='#898781',lw=1,ls=':'); ax[0].axhline(0,color='#898781',lw=1,ls=':'); ax[0].set_xlabel('Yallop q (best time)'); ax[0].set_ylabel(T('V_phys (belum dikalibrasi)','$V_{\\rm phys}$ (untuned)'))
 ax[0].set_title(f'V = {a_:.2f} q {b_:+.2f};  Spearman ρ = {inr.V_phys.corr(inr.yallop_q,method="spearman"):.2f}  (N = {len(inr)})',loc='left',fontsize=10,color='#0b0b0b')
-ax[1].scatter(inr.k_total,r,s=16,color=BLUE,alpha=.7,edgecolor='none'); xk=np.linspace(inr.k_total.min(),inr.k_total.max(),2); ax[1].plot(xk,s_*xk+i_,color=ORANGE,lw=2)
-ax[1].set_xlabel(T('k_V (mag per airmass)','$k_V$ (mag per air mass)')); ax[1].set_ylabel(T('residual V_phys (dex)','residual $V_{\\rm phys}$ (dex)')); ax[1].set_title(T(f'Sisa setelah geometri dikeluarkan: {s_*0.1:+.2f} dex per +0,1 k_V',f'Residual after removing the geometric term: {s_*0.1:+.2f} dex per +0.1 $k_V$'),loc='left',fontsize=10,color='#0b0b0b')
+ax[1].scatter(inr.phys_X,inr.phys_dVdk,s=16,color=BLUE,alpha=.7,edgecolor='none',label=T('per malam (beda hingga)','per evening (finite difference)'))
+xx=np.linspace(inr.phys_X.min(),inr.phys_X.max(),2); ax[1].plot(xx,-0.4*xx,color=ORANGE,lw=2,label='−0.4 X')
+ax[1].set_xlabel(T('Massa udara X saat V_phys maksimum','Air mass X at the time of maximum $V_{\\rm phys}$')); ax[1].set_ylabel(T('∂V_phys/∂k_V (dex per mag per airmass)','$\\partial V_{\\rm phys}/\\partial k_V$ (dex per mag per air mass)')); ax[1].legend(frameon=False,fontsize=9)
+ax[1].set_title(T('Gradien ekstingsi per malam','Extinction gradient of each evening'),loc='left',fontsize=10,color='#0b0b0b')
 _finalize(fig)
 fig.savefig(os.path.join(FIG,'fig5_vphys_vs_yallop_k.png'),dpi=300); fig.savefig(os.path.join(FIG,'fig5_vphys_vs_yallop_k.pdf'))
 print(f"fit V={a_:.2f}q{b_:+.2f}; residual slope {s_*0.1:+.2f} dex/0.1k; N_inrange={len(inr)}")

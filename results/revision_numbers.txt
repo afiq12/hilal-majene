@@ -1,0 +1,135 @@
+=== 1. Asal data meteorologi per malam
+  A: semua harian: N = 317, MABIMS lolos = 181, rentang 2001-01-25 .. 2026-08-13
+  B: sebagian klimatologi: N = 15, MABIMS lolos = 9, rentang 2000-01-07 .. 2026-10-11
+  C: semua klimatologi bulanan: N = 52, MABIMS lolos = 25, rentang 2026-11-09 .. 2030-12-25
+  kelas B, tahun 2000 (AOD klimatologi, awan harian): 13 ; 2026 (AOD dan awan klimatologi): 2
+  sumber suku aerosol: {'AOD': np.int64(384)}
+
+=== 2. Statistik dasar (semua malam; kelas A saja)
+  [semua 384] N = 384, dapat dievaluasi = 269, MABIMS lolos = 215, k_V median = 0.531 (0.36..1.04), rerata 0.541
+     Spearman(V,q) = 0.961, Spearman(V,OdehV) = 0.962; V = 4.19 q +0.90; dV/dk per malam: median -4.43, rerata -5.26
+ k_ref  delta  N_mabims  pct_tak_fisis  pct_fisis_dan_awan  k_crit_median
+  0.25  -2.28       215           93.5                 2.8           0.18
+  0.35  -1.75       215           84.7                 5.6           0.26
+  0.54  -0.92       215           65.6                11.6           0.42
+ k_ref   musim  N_mabims  pct_fisis  pct_tak_fisis  pct_awan_ok  pct_fisis_dan_awan  k_crit_median  fisis_tanpa_MABIMS
+  0.25   semua       215        6.5           93.5         30.7                 2.8           0.18                   0
+  0.25   hujan       105        4.8           95.2          5.7                 0.0           0.18                   0
+  0.25 kemarau       110        8.2           91.8         54.5                 5.5           0.18                   0
+  0.35   semua       215       15.3           84.7         30.7                 5.6           0.26                   0
+  0.35   hujan       105       12.4           87.6          5.7                 0.0           0.26                   0
+  0.35 kemarau       110       18.2           81.8         54.5                10.9           0.26                   0
+  0.54   semua       215       34.4           65.6         30.7                11.6           0.42                   0
+  0.54   hujan       105       29.5           70.5          5.7                 1.9           0.42                   0
+  0.54 kemarau       110       39.1           60.9         54.5                20.9           0.43                   0
+  [kelas A saja (315)] N = 317, dapat dievaluasi = 226, MABIMS lolos = 181, k_V median = 0.523 (0.36..1.04), rerata 0.540
+     Spearman(V,q) = 0.958, Spearman(V,OdehV) = 0.958; V = 4.15 q +0.89; dV/dk per malam: median -4.44, rerata -5.28
+ k_ref  delta  N_mabims  pct_tak_fisis  pct_fisis_dan_awan  k_crit_median
+  0.25  -2.28       181           92.8                 2.8           0.18
+  0.35  -1.75       181           83.4                 5.5           0.27
+  0.54  -0.92       181           63.5                11.6           0.43
+ k_ref   musim  N_mabims  pct_fisis  pct_tak_fisis  pct_awan_ok  pct_fisis_dan_awan  k_crit_median  fisis_tanpa_MABIMS
+  0.25   semua       181        7.2           92.8         29.8                 2.8           0.18                   0
+  0.25   hujan        90        5.6           94.4          6.7                 0.0           0.18                   0
+  0.25 kemarau        91        8.8           91.2         52.7                 5.5           0.19                   0
+  0.35   semua       181       16.6           83.4         29.8                 5.5           0.27                   0
+  0.35   hujan        90       14.4           85.6          6.7                 0.0           0.27                   0
+  0.35 kemarau        91       18.7           81.3         52.7                11.0           0.27                   0
+  0.54   semua       181       36.5           63.5         29.8                11.6           0.43                   0
+  0.54   hujan        90       32.2           67.8          6.7                 2.2           0.43                   0
+  0.54 kemarau        91       40.7           59.3         52.7                20.9           0.44                   0
+  klimatologi (kelas C) saja, 0.35:
+     pct tak fisis kelas C: 96.0  (N=25)
+
+=== 3. Bootstrap (2000 ulangan, malam diambil ulang; delta dihitung ulang tiap ulangan)
+  Spearman(V,q) = 0.961 [0.95, 0.97];  Spearman(V,Odeh) = 0.962 [0.95, 0.97]
+  V = a q + b: a = 4.19 [3.96, 4.43], b = 0.90 [0.82, 0.98]; rms sisa = 0.58; gradien regresi sisa terhadap k = -4.42 [-5.03, -3.89]
+  median dV/dk per malam = -4.43 [-4.55, -4.33]; kuartil -5.97..-3.99; rentang -10.67..-3.17
+  beda musim median k_V (hujan - kemarau) = 0.068 [0.05, 0.08]; median hujan 0.568, kemarau 0.500; rerata 0.567 / 0.516
+  k_ref 0.25: delta = -2.28 [-2.29, -2.27]; di bawah ambang = 93.5 % [89.91, 96.60]; beda musim fisis (kemarau - hujan) = 3.4 poin [-3.11, 10.34]; fisis&awan kemarau = 5.5 [1.79, 10.26]; k_crit median = 0.18 [0.16, 0.21]
+  k_ref 0.35: delta = -1.75 [-1.76, -1.74]; di bawah ambang = 84.7 % [79.56, 89.22]; beda musim fisis (kemarau - hujan) = 5.8 poin [-3.69, 16.28]; fisis&awan kemarau = 10.9 [5.43, 17.50]; k_crit median = 0.26 [0.24, 0.29]
+  k_ref 0.54: delta = -0.92 [-0.93, -0.91]; di bawah ambang = 65.6 % [59.13, 71.98]; beda musim fisis (kemarau - hujan) = 9.6 poin [-3.01, 22.76]; fisis&awan kemarau = 20.9 [13.68, 28.95]; k_crit median = 0.42 [0.39, 0.47]
+
+=== 4. Pemisahan pengaruh geometri dan ekstingsi
+  ekstingsi rerata malam terevaluasi = 0.535; sd k = 0.089
+  varians V_phys: total sd = 1.54 dex; geometri saja (V pada k seragam) sd = 1.49; suku ekstingsi (V(k malam) - V(k rerata)) sd = 0.46, rentang -2.35..1.11
+  R2 V~q = 0.857; R2 V(k seragam)~q = 0.920; Spearman V(k seragam) vs q = 0.999
+  dV/dk per malam vs -0.4 X: korelasi = 1.000; median (dV/dk + 0.4X) = -0.01; X median 11.1 (8.0..26.7)
+  tinggi 3-5 deg (MABIMS lolos): N = 41, dV/dk median = -5.80, X median = 14.5, V_phys median = -0.88, di atas ambang tak ditala = 2
+  tinggi 5-8 deg (MABIMS lolos): N = 94, dV/dk median = -4.34, X median = 10.8, V_phys median = 0.19, di atas ambang tak ditala = 59
+  tinggi 8-99 deg (MABIMS lolos): N = 80, dV/dk median = -3.87, X median = 9.7, V_phys median = 1.44, di atas ambang tak ditala = 80
+
+=== 5. k_crit: penyelesaian langsung vs pendekatan satu gradien (Pers. 14 lama)
+  k_ref 0.25: median langsung 0.180, linear 0.120; rms beda 0.140; linear negatif pada 62 malam; tersensor (k_crit < 0.05) 8; k_crit < k_V: 93.5 %
+  k_ref 0.35: median langsung 0.262, linear 0.239; rms beda 0.103; linear negatif pada 31 malam; tersensor (k_crit < 0.05) 0; k_crit < k_V: 84.7 %
+  k_ref 0.54: median langsung 0.423, linear 0.427; rms beda 0.077; linear negatif pada 5 malam; tersensor (k_crit < 0.05) 0; k_crit < k_V: 65.6 %
+
+=== 6. Luas target: kesetaraan ofset dengan panjang penjumlahan
+  d_R pada saat V maks: median 11.1' (10.1..21.9); panjang efektif median 11.1'
+  cakram diameter W': V - V_dasar median -1.94 (sd 0.26); Spearman vs dasar 0.9965; Spearman vs q 0.973
+  W' x 1': V - V_dasar median -1.04 (sd 0.06); Spearman vs dasar 0.9999; Spearman vs q 0.960
+  W' x 3': V - V_dasar median -0.56 (sd 0.06); Spearman vs dasar 0.9999; Spearman vs q 0.960
+  k_ref 0.25: delta dasar -2.28 -> panjang penjumlahan setara ~ d_R x 10^delta = 0.06'; delta untuk luas cakram = -0.38; di bawah ambang (cakram, dikalibrasi ulang) = 91.2 %
+  k_ref 0.35: delta dasar -1.75 -> panjang penjumlahan setara ~ d_R x 10^delta = 0.20'; delta untuk luas cakram = +0.12; di bawah ambang (cakram, dikalibrasi ulang) = 83.7 %
+  k_ref 0.54: delta dasar -0.92 -> panjang penjumlahan setara ~ d_R x 10^delta = 1.34'; delta untuk luas cakram = +0.91; di bawah ambang (cakram, dikalibrasi ulang) = 68.4 %
+
+=== 7. Langit senja: ketergantungan pada aerosol
+  faktor (1-10^-0.4kX): V - V_dasar median +0.002, rentang +0.00..+0.01; Spearman vs dasar 1.0000
+  B ~ k^0.5: V - V_dasar median +0.005, rentang -0.12..+0.06; Spearman vs dasar 0.9997
+  B ~ k^1: V - V_dasar median +0.010, rentang -0.24..+0.12; Spearman vs dasar 0.9992
+  dV/dk median: dasar -4.43; B ~ k^1: -5.12
+  V_sky_g10 dikalibrasi ulang: k_ref 0.25: delta -2.49, di bawah ambang 96.3 %; k_ref 0.35: delta -1.88, di bawah ambang 86.5 %; k_ref 0.54: delta -0.92, di bawah ambang 66.5 %
+  V_sky_scat dikalibrasi ulang: k_ref 0.25: delta -2.29, di bawah ambang 93.5 %; k_ref 0.35: delta -1.76, di bawah ambang 84.7 %; k_ref 0.54: delta -0.92, di bawah ambang 65.6 %
+  faktor (1-10^-0.4kX) pada saat V maks: min 0.970, median 0.995
+
+=== 8. Dua model langit pada himpunan malam bersama
+  dapat dievaluasi: Sultan 269, Schaefer98 213, bersama 213; MABIMS lolos: Sultan-eval 215, S98-eval 208, bersama 208
+  Spearman antar model (bersama) = 0.997; dV/dk median Sultan (bersama) -4.23, S98 -4.73; X median saat V maks: Sultan 10.6, S98 12.7
+  S98: V = 4.82 q -0.78, Spearman 0.954 (N = 213); dV/dk median -4.73
+  k_ref 0.25: delta Sultan -2.28, S98 -0.67; di bawah ambang /215: Sultan 93.5, S98 91.2; pada himpunan bersama (N=208): Sultan 93.3, S98 90.9; klasifikasi sama pada 97.6 %
+  k_ref 0.35: delta Sultan -1.75, S98 -0.18; di bawah ambang /215: Sultan 84.7, S98 83.7; pada himpunan bersama (N=208): Sultan 84.1, S98 83.2; klasifikasi sama pada 99.0 %
+  k_ref 0.54: delta Sultan -0.92, S98 +0.66; di bawah ambang /215: Sultan 65.6, S98 66.0; pada himpunan bersama (N=208): Sultan 64.4, S98 64.9; klasifikasi sama pada 98.6 %
+  nilai tak ditala pada q0, k = 0.54: Sultan +0.92, S98 -0.66; pada k = 0.25: +2.28, +0.67
+
+=== 9. Ambang awan harian (malam lolos MABIMS)
+  awan <= 50 %: langit terbuka hujan 2.9 %, kemarau 28.2 %; fisis&terbuka (hujan/kemarau) k0.25: 0.0/2.7; k0.35: 0.0/6.4; k0.54: 1.0/10.9;
+  awan <= 60 %: langit terbuka hujan 4.8 %, kemarau 41.8 %; fisis&terbuka (hujan/kemarau) k0.25: 0.0/4.5; k0.35: 0.0/9.1; k0.54: 1.9/16.4;
+  awan <= 70 %: langit terbuka hujan 5.7 %, kemarau 54.5 %; fisis&terbuka (hujan/kemarau) k0.25: 0.0/5.5; k0.35: 0.0/10.9; k0.54: 1.9/20.9;
+  awan <= 80 %: langit terbuka hujan 16.2 %, kemarau 71.8 %; fisis&terbuka (hujan/kemarau) k0.25: 1.0/6.4; k0.35: 1.9/13.6; k0.54: 6.7/29.1;
+  awan <= 90 %: langit terbuka hujan 31.4 %, kemarau 85.5 %; fisis&terbuka (hujan/kemarau) k0.25: 1.9/8.2; k0.35: 4.8/17.3; k0.54: 12.4/34.5;
+  awan harian pada malam lolos MABIMS: median hujan 93 %, kemarau 67 %
+  kelas A saja, 70 %: terbuka hujan 6.7 (N=90), kemarau 52.7 (N=91)
+
+=== 10. Monte Carlo ketidakpastian k_V (500 ulangan; delta tetap)
+  sigma_k = 0.05, bias = +0.00: di bawah ambang k_ref 0.25: 94.2 (sd 0.8); k_ref 0.35: 85.3 (sd 0.9); k_ref 0.54: 65.3 (sd 1.3)
+  sigma_k = 0.1, bias = +0.00: di bawah ambang k_ref 0.25: 93.3 (sd 1.3); k_ref 0.35: 84.6 (sd 1.3); k_ref 0.54: 64.1 (sd 2.0)
+  sigma_k = 0.0, bias = +0.10: di bawah ambang k_ref 0.25: 99.5 (sd 0.0); k_ref 0.35: 91.6 (sd 0.0); k_ref 0.54: 79.1 (sd 0.0)
+  sigma_k = 0.0, bias = -0.10: di bawah ambang k_ref 0.25: 87.4 (sd 0.0); k_ref 0.35: 78.1 (sd 0.0); k_ref 0.54: 50.2 (sd 0.0)
+  sigma_V padanan untuk sigma_k = 0.05 / 0.10: 0.22 / 0.44 dex
+
+=== 11. Jangkar alternatif: batas A/B Yallop (q = +0.216)
+  k_ref 0.25: delta -2.83; di bawah ambang 100.0 %
+  k_ref 0.35: delta -2.35; di bawah ambang 95.3 %
+  k_ref 0.54: delta -1.57; di bawah ambang 83.3 %
+
+=== 12. Klimatologi bulanan POWER (median harian per bulan) dan variabilitas
+  RH2M: median bulanan 76.25 (bulan 9) .. 82.77 (bulan 1); rerata bulanan 76.41..82.42
+  AOD_55: median bulanan 0.18 (bulan 6) .. 0.28 (bulan 2); rerata bulanan 0.19..0.32
+  CLOUD_AMT: median bulanan 55.60 (bulan 8) .. 97.78 (bulan 1); rerata bulanan 55.82..92.48
+  rentang data: RH 2000-01-01..2026-10-31; AOD 2001-01-01..2026-08-30; awan 2000-01-01..2026-08-30
+  AOD: sd beda hari-ke-hari / sqrt2 = 0.052 (setara k 0.056); sd anomali terhadap rerata bulanan = 0.099
+  RH: sd beda hari-ke-hari / sqrt2 = 2.32 %; sd anomali bulanan 3.64 %
+  awan: sd beda hari-ke-hari / sqrt2 = 13.7 %; autokorelasi lag-1 = 0.68
+  k_V median per bulan: 1:0.56 2:0.59 3:0.56 4:0.53 5:0.48 6:0.48 7:0.48 8:0.49 9:0.55 10:0.59 11:0.58 12:0.57
+  k_w median 0.148 (0.122..0.163); k_a median 0.261 (0.087..0.771)
+  kelas C: k_V rentang 0.48..0.62; kelas A sd k = 0.100, kelas C sd k = 0.043
+
+=== 13. Zona dan pita marginal (cek ulang angka naskah)
+  MABIMS: topo 215 refr 218 geo 223 ; tak terevaluasi 115 ; Bulan terbenam dulu 37 ; tak terevaluasi & MABIMS 0
+  Yallop MABIMS lolos: {'A': np.int64(34), 'B': np.int64(35), 'C': np.int64(33), 'D': np.int64(21), 'E': np.int64(16), 'F': np.int64(76)} | gagal: {'B': np.int64(37), 'F': np.int64(132)}
+  Odeh MABIMS lolos: {'A': np.int64(37), 'B': np.int64(69), 'C': np.int64(84), 'D': np.int64(25)} | gagal: {'B': np.int64(37), 'D': np.int64(132)}
+  q maksimum di antara malam gagal MABIMS: -0.517; q minimum lolos MABIMS: -0.618; tinggi/elongasi maksimum malam gagal: 4.35 / 8.46
+  malam gagal MABIMS dengan tinggi >= 2 dan elongasi >= 5: 41; V_cal maksimum (k_ref 0.54) malam gagal yang terevaluasi: -1.29; V_phys maks -0.37 (N = 54)
+  pita 3-5 deg (N = 41): di atas ambang terkalibrasi k_ref 0.25: 0
+  pita 3-5 deg (N = 41): di atas ambang terkalibrasi k_ref 0.35: 0
+  pita 3-5 deg (N = 41): di atas ambang terkalibrasi k_ref 0.54: 0

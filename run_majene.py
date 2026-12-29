@@ -1,5 +1,5 @@
 """
-run_majene.py — Pipeline: ijtima' → sunset Majene → geometri → ekstingsi dari CSV meteorologi → kontras →
+run_majene.py - Pipeline: ijtima' → sunset Majene → geometri → ekstingsi dari CSV meteorologi → kontras →
                  indeks visibilitas fisis vs MABIMS / Yallop / Odeh, untuk 2000–2030.
 
 Pakai:
@@ -26,6 +26,7 @@ from atmosphere import (MET_DEFAULTS, airmass_rozenberg, extinction_from_met, me
 from contrast import evaluate_contrast, mabims, odeh_V, yallop_q
 
 VSEL = lambda r: r.V_phys_crumey
+K_GRID = np.round(np.arange(0.05, 1.5001, 0.025), 3)   # kisi ekstingsi untuk kurva V_max(k) per malam (v1.1.0)
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "output")
 
@@ -73,14 +74,16 @@ def evaluate_evening(t_conj, t_sunset, t_moonset, lag, ts, eph, site: Site, met,
                    odeh_V=np.nan, odeh_zone="Bulan terbenam lebih dulu")
 
     # --- Model fisis: pindai sunset → moonset, ambil V_phys maksimum
-    best = None       # maksimum V di dalam rentang validitas rumus senja (h_sun ≤ −4°)
+    best = None       # maksimum V di dalam rentang validitas rumus senja
     best_any = None   # maksimum V tanpa memandang rentang (fallback, ditandai phys_in_range=False)
+    steps = []        # (geometri, airmass) tiap langkah, untuk evaluasi ulang pada k lain (v1.1.0)
     if np.isfinite(lag) and lag > 0:
         for t in scan_evening(t_sunset, t_moonset, ts, step_min=args.step):
             g = geometry_at(t, ts, eph, site, t_conj=t_conj, lag_min=lag)
             if g.moon_alt_topo < 0.5:   # pusat Bulan < 0,5°: anggap sudah tidak teramati
                 continue
             X = airmass_rozenberg(g.moon_alt_topo_refr)
+            steps.append((g, X))
             r = evaluate_contrast(g.sun_alt_topo, g.moon_alt_topo_refr, g.elong_topo, g.phase_angle_topo,
                                   g.illum_frac, g.moon_sd_arcmin, g.width_arcmin, g.moon_dist_km, k, X, year,
                                   field_factor=args.field_factor, crescent_sb_factor=args.sb_factor,
@@ -89,8 +92,49 @@ def evaluate_evening(t_conj, t_sunset, t_moonset, lag, ts, eph, site: Site, met,
                 best_any = (g, r)
             if r.in_model_range and (best is None or VSEL(r) > VSEL(best[1])):
                 best = (g, r)
+
+    def vmax_at(kk, **mods):
+        """Maksimum V sepanjang senja (dalam rentang model) untuk ekstingsi kk dan sakelar sensitivitas mods."""
+        import contrast as _c
+        saved = {m: getattr(_c, m) for m in mods}
+        for m, v in mods.items():
+            setattr(_c, m, v)
+        try:
+            vals = []
+            for g, X in steps:
+                r = evaluate_contrast(g.sun_alt_topo, g.moon_alt_topo_refr, g.elong_topo, g.phase_angle_topo,
+                                      g.illum_frac, g.moon_sd_arcmin, g.width_arcmin, g.moon_dist_km, kk, X, year,
+                                      field_factor=args.field_factor, crescent_sb_factor=args.sb_factor,
+                                      summation_length_arcmin=args.sum_length)
+                if r.in_model_range:
+                    vals.append(VSEL(r))
+            return max(vals) if vals else -np.inf
+        finally:
+            for m, v in saved.items():
+                setattr(_c, m, v)
+
+    if best is not None:
+        # kurva V_max(k) pada kisi ekstingsi: dasar penyelesaian langsung k_crit dan jangkar kalibrasi (v1.1.0)
+        row["_vk"] = [vmax_at(kk) for kk in K_GRID]
+        row["phys_dVdk"] = (vmax_at(k + 0.02) - vmax_at(k - 0.02)) / 0.04
+        row["V_sum_disc"] = vmax_at(k, SUM_MODE="disc")
+        row["V_sum_1"] = vmax_at(k, SUM_MODE=1.0)
+        row["V_sum_3"] = vmax_at(k, SUM_MODE=3.0)
+        row["V_sky_g05"] = vmax_at(k, SKY_K_GAMMA=0.5)
+        row["V_sky_g10"] = vmax_at(k, SKY_K_GAMMA=1.0)
+        row["V_sky_scat"] = vmax_at(k, SKY_SCAT_FACTOR=True)
+        row["dVdk_sky_g10"] = (vmax_at(k + 0.02, SKY_K_GAMMA=1.0) - vmax_at(k - 0.02, SKY_K_GAMMA=1.0)) / 0.04
+        for kr in (0.25, 0.35, 0.54):   # nilai pada ekstingsi acuan, untuk mengalibrasi ulang varian sensitivitas
+            row[f"V_sky_g10_k{kr}"] = vmax_at(kr, SKY_K_GAMMA=1.0)
+            row[f"V_sky_scat_k{kr}"] = vmax_at(kr, SKY_SCAT_FACTOR=True)
+            row[f"V_sum_disc_k{kr}"] = vmax_at(kr, SUM_MODE="disc")
+    else:
+        row["_vk"] = [np.nan] * len(K_GRID)
+        for c in ("phys_dVdk", "V_sum_disc", "V_sum_1", "V_sum_3", "V_sky_g05", "V_sky_g10", "V_sky_scat", "dVdk_sky_g10",
+                  *[f"{v}_k{kr}" for v in ("V_sky_g10", "V_sky_scat", "V_sum_disc") for kr in (0.25, 0.35, 0.54)]):
+            row[c] = np.nan
     # Jika tidak ada sampel di dalam rentang rumus senja (Bulan terbenam sebelum h_sun ≤ −4°, yaitu < ~16 menit
-    # setelah sunset), malam itu dinyatakan 'tidak dapat dievaluasi' dan secara fisis dianggap tak teramati —
+    # setelah sunset), malam itu dinyatakan 'tidak dapat dievaluasi' dan secara fisis dianggap tak teramati -
     # bukan dinilai dengan rumus di luar rentangnya. (Patat dkk. 2006 pun hanya mengukur sampai h_sun ≈ −4°.)
     row["phys_evaluable"] = best is not None
     if best is None and best_any is not None:
@@ -112,7 +156,7 @@ def evaluate_evening(t_conj, t_sunset, t_moonset, lag, ts, eph, site: Site, met,
                    phys_L_cres_obs_cdm2=np.nan, phys_contrast=np.nan, phys_E_elem_lux=np.nan, phys_TH_lux=np.nan,
                    V_phys=-np.inf, V_phys_schaefer=-np.inf, V_phys_crumey=-np.inf, phys_C_th_crumey=np.nan,
                    phys_ricco_diam_arcmin=np.nan, phys_len_eff_arcmin=np.nan, phys_in_range=False, phys_visible=False)
-    # Awan: visibilitas efektif (fisis ∧ langit cukup cerah) — ambang awan parameter
+    # Awan: visibilitas efektif (fisis ∧ langit cukup cerah) - ambang awan parameter
     cl = row["CLOUD_AMT"]
     row["cloud_ok"] = bool(np.isfinite(cl) and cl <= args.cloud_max) if np.isfinite(cl) else None
     return row
@@ -132,6 +176,7 @@ def main():
     ap.add_argument("--sum-length", type=float, default=None, help="panjang penjumlahan spasial sepanjang sabit (menit busur); default = θ_res")
     ap.add_argument("--evenings", type=int, default=1, help="jumlah malam dievaluasi setelah ijtima' (1 atau 2)")
     ap.add_argument("--cloud-max", type=float, default=70.0, help="tutupan awan maks (%%) agar dianggap 'langit terbuka'")
+    ap.add_argument("--tag", type=str, default=None, help="nama berkas keluaran: output/<tag>.csv (bawaan hilal_majene_<start>_<end>)")
     ap.add_argument("--lat", type=float, default=MAJENE.lat_deg)
     ap.add_argument("--lon", type=float, default=MAJENE.lon_deg)
     ap.add_argument("--elev", type=float, default=MAJENE.elev_m)
@@ -159,10 +204,15 @@ def main():
         if (i + 1) % 24 == 0:
             print(f"  ... {i + 1}/{len(conj)} ijtima' selesai")
 
+    vk = np.array([r.pop("_vk") for r in rows], dtype=float)
     df = pd.DataFrame(rows)
     os.makedirs(OUT, exist_ok=True)
-    csv_path = os.path.join(OUT, f"hilal_majene_{args.start}_{args.end}.csv")
+    csv_path = os.path.join(OUT, (args.tag or f"hilal_majene_{args.start}_{args.end}") + ".csv")
     df.to_csv(csv_path, index=False)
+    # kurva V_max(k): satu baris per malam, satu kolom per nilai kisi (kolom "Vk_0.050" dst.)
+    vk_df = pd.DataFrame(vk, columns=[f"Vk_{kk:.3f}" for kk in K_GRID])
+    vk_df.insert(0, "date_local", df["date_local"].values); vk_df.insert(1, "evening", df["evening"].values)
+    vk_df.to_csv(csv_path.replace(".csv", "_Vk.csv"), index=False)
     print("Tersimpan:", csv_path)
 
     # ---------------------------------------------------------------- ringkasan
@@ -181,7 +231,7 @@ def main():
     lines += ["Catatan: hasil dengan phys_in_range = False (h_sun di atas batas model langit saat V maksimum) berada di luar rentang validitas rumus senja Schaefer [V3].",
               f"  Proporsi malam dengan V maksimum di luar rentang: {(~d1.phys_in_range.astype(bool)).mean():.0%}"]
     summ = "\n".join(lines)
-    with open(os.path.join(OUT, f"ringkasan_{args.start}_{args.end}.txt"), "w") as f:
+    with open(os.path.join(OUT, f"ringkasan_{args.tag or f'{args.start}_{args.end}'}.txt"), "w") as f:
         f.write(summ)
     print(summ)
 

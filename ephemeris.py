@@ -1,5 +1,5 @@
 """
-ephemeris.py — Posisi Bulan–Matahari untuk studi visibilitas hilal di Majene.
+ephemeris.py - Posisi Bulan–Matahari untuk studi visibilitas hilal di Majene.
 
 Menggunakan Skyfield + ephemeris JPL. Urutan pencarian berkas ephemeris:
   1. data/de440s.bsp  (unduh sendiri dari https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440s.bsp, ~32 MB)
@@ -66,7 +66,7 @@ class Geometry:
     sun_az: float
     moon_alt_topo: float         # tinggi pusat Bulan, toposentrik, tanpa refraksi
     moon_alt_topo_refr: float    # tinggi tampak (mar'i) pusat Bulan, dengan refraksi
-    moon_alt_geo: float          # tinggi geosentrik (dari pusat Bumi) — seperti dipakai Yallop utk ARCV
+    moon_alt_geo: float          # tinggi geosentrik (dari pusat Bumi) - seperti dipakai Yallop utk ARCV
     moon_az: float
     daz: float                   # beda azimut Bulan − Matahari (DAZ)
     arcv_topo: float             # beda tinggi Bulan − Matahari toposentrik (ARCV)

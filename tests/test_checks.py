@@ -4,7 +4,8 @@ Setiap uji mereproduksi satu angka pembanding dari literatur yang dikutip naskah
   T1  luminansi sabit K&S 1991 vs Sultan (2007) Tabel I (dalam 10 %)
   T2  ambang kontras Crumey (2014) vs pembacaan Blackwell oleh Sultan (38 vs 37)
   T3  langit senja jangkar Sultan pada h_sun = -5 deg (sekitar 1.5 cd m^-2)
-  T4  skala Yallop q: batas zona A/B dan contoh di TN 69
+  T4  skala Yallop q: batas zona dan contoh di TN 69
+  T7  kalibrasi langsung: akar k_crit pada kurva V(k) sintetis dan urutan dua luas target pembatas
   T5  ekstingsi: komponen Rayleigh + ozon + uap air pada RH 80 %, T 28 C, paras laut
   T6  geometri efemeris: ijtima' pertama 2026 (18 Jan 2026 19:52 UTC menurut almanak)
 """
@@ -71,6 +72,20 @@ def test_T6_first_conjunction_2026():
     assert t.utc_strftime("%Y-%m-%d") == "2026-01-18", t.utc_iso()
     hh = int(t.utc_strftime("%H"))
     assert 18 <= hh <= 21, t.utc_iso()
+
+
+def test_T7_direct_kcrit_and_area_bounds():
+    import calibrate as cal
+    K = np.round(np.arange(0.05, 1.5001, 0.025), 3)
+    V = np.array([2.0 - 4.4 * K, 0.1 - 4.4 * K, 9.0 - 4.4 * K])      # akar di k = 0.4545; tersensor kiri; tersensor kanan
+    kc = cal.k_crit(K, V, 0.0)
+    assert abs(kc[0] - 2.0 / 4.4) < 1e-6 and kc[1] == K[0] and kc[2] == K[-1], kc
+    # luas cakram berdiameter W' (batas bawah) harus memberi ambang jauh lebih tinggi daripada W' x d_R (batas atas)
+    B, W = 0.86, 0.16
+    dR = ct.crumey_ricco_diameter_arcmin(B)
+    c_disc = ct.crumey_threshold_contrast(B, np.pi * (0.5 * W * ARCMIN) ** 2)
+    c_strip = ct.crumey_threshold_contrast(B, (W * ARCMIN) * (dR * ARCMIN))
+    assert 1.8 < np.log10(c_disc / c_strip) < 2.4, (c_disc, c_strip, dR)
 
 
 if __name__ == "__main__":
